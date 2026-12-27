@@ -1,86 +1,60 @@
 import { createClient, createAccount } from 'genlayer-js'
 import { studionet } from 'genlayer-js/chains'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+
+const file = 'session.json'
+if (fs.existsSync(file))
+  throw Error(
+    'Use a fresh directory. Keep previous session.json for your records.',
+  )
 const code = fs.readFileSync('contract.py', 'utf8')
-const plan = JSON.parse(fs.readFileSync('examples.json'))
-const wallets = {}
+const plan = JSON.parse(fs.readFileSync('examples.json', 'utf8'))
+const hashText = (s) => createHash('sha256').update(s).digest('hex')
 const rpc = createClient({ chain: studionet })
-assert.equal(await rpc.getChainId(), 61999)
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const wallets = Array.from({ length: 6 }, () => createAccount())
+const accounts = wallets.map((w) => w.address.toLowerCase())
 const journal = {
   network: 'Stable Studionet',
   chain: 61999,
-  sourceSha256: createHash('sha256').update(code).digest('hex'),
+  sourceSha256: hashText(code),
   transactions: [],
   records: [],
 }
 const save = () =>
-  fs.writeFileSync(
-    'run.json',
-    JSON.stringify(
-      journal,
-      (_, v) => (typeof v === 'bigint' ? v.toString() : v),
-      2,
-    ) + '\n',
-  )
+  fs.writeFileSync(file, JSON.stringify(journal, null, 2) + '\n')
 async function retry(fn) {
-  for (let i = 0; ; i++) {
+  for (let n = 0; ; n++) {
     try {
       return await fn()
-    } catch (err) {
-      if (i >= 5) throw err
-      await new Promise((r) => setTimeout(r, 4000))
+    } catch (e) {
+      if (n === 5) throw e
+      await wait(4000 * (n + 1))
     }
   }
 }
-async function capture(row) {
-  const hash = row.hash
-  await retry(() =>
-    rpc.waitForFinalization({ hash, interval: 4800, retries: 80 }),
-  )
-  const raw = await retry(() =>
-    rpc.request({ method: 'eth_getTransactionByHash', params: [hash] }),
-  )
-  Object.assign(row, {
-    status: raw.status,
-    execution: raw.txExecutionResultName,
-    result: raw.result,
-    votes: raw.consensus_data?.votes,
-  })
-  if (row.method === 'deploy') journal.address = raw.to_address
-  save()
-  console.log(row.status, row.execution, row.result)
-  assert.equal(raw.status, 'FINALIZED')
-  assert.equal(raw.txExecutionResultName, 'FINISHED_WITH_RETURN')
-  assert.equal(raw.result, 1)
-  assert.ok(Object.values(row.votes).filter((v) => v === 'agree').length >= 3)
-}
-const query = async (functionName, args = []) =>
-  rpc.readContract({
-    address: journal.address,
-    functionName,
-    args,
-    transactionHashVariant: 'latest-final',
-  })
-const read = (...args) => retry(() => query(...args))
+assert.equal(await retry(() => rpc.getChainId()), 61999)
+await retry(() => rpc.getContractSchemaForCode(code))
+const funded = new Set()
 async function submit(actor, method, args) {
-  if (!wallets[actor]) {
-    const account = createAccount()
-    const c = createClient({ chain: studionet, account })
+  const account = wallets[actor]
+  const c = createClient({ chain: studionet, account })
+  if (!funded.has(actor)) {
     await c.request({
       method: 'sim_fundAccount',
       params: [account.address, 1e18],
     })
     for (
-      let i = 0;
-      i < 30 && (await c.getBalance({ address: account.address })) === 0n;
-      i++
+      let k = 0;
+      k < 40 &&
+      (await retry(() => c.getBalance({ address: account.address }))) === 0n;
+      k++
     )
-      await new Promise((r) => setTimeout(r, 1200))
-    wallets[actor] = c
+      await wait(1400)
+    funded.add(actor)
   }
-  const c = wallets[actor]
   const fees = await retry(() =>
     c.estimateTransactionFees({
       leaderTimeunitsAllocation: 600,
@@ -99,30 +73,85 @@ async function submit(actor, method, args) {
           functionName: method,
           value: 0n,
         })
-  const row = { method, args, actor: c.account.address, hash }
+  const row = { method, args, actor: account.address, hash }
   journal.transactions.push(row)
   save()
   console.log(method, hash)
-  await capture(row)
+  return row
 }
-if (fs.existsSync('run.json')) {
-  const first = JSON.parse(fs.readFileSync('run.json'))
-  assert.equal(first.sourceSha256, journal.sourceSha256)
-  assert.equal(first.transactions.length, 1)
-  journal.transactions.push(first.transactions[0])
-  await capture(journal.transactions[0])
-} else {
-  await retry(() => rpc.getContractSchemaForCode(code))
-  await submit(0, 'deploy', [])
+async function receipt(row, final) {
+  for (let k = 0; k < 120; k++) {
+    const tx = await retry(() =>
+      rpc.request({ method: 'eth_getTransactionByHash', params: [row.hash] }),
+    )
+    if (
+      tx &&
+      (['FINALIZED', 'UNDETERMINED', 'CANCELED'].includes(tx.status) ||
+        (!final && tx.status === 'ACCEPTED'))
+    ) {
+      Object.assign(row, {
+        status: tx.status,
+        execution: tx.txExecutionResultName,
+        result: tx.result,
+        votes: tx.consensus_data?.votes,
+      })
+      if (row.method === 'deploy') journal.address = tx.to_address
+      save()
+      if (row.execution !== 'FINISHED_WITH_RETURN' || row.result !== 1) {
+        console.error(
+          'Failed',
+          row.status,
+          JSON.stringify(tx.consensus_data?.leader_receipt?.result)?.slice(
+            0,
+            400,
+          ),
+        )
+        throw Error(row.hash)
+      }
+      if (final) {
+        assert.equal(tx.status, 'FINALIZED')
+        assert.ok(
+          Object.values(row.votes).filter((v) => v === 'agree').length >= 3,
+        )
+      }
+      return
+    }
+    await wait(final ? 4800 : 2500)
+  }
+  throw Error('Check pending transaction ' + row.hash)
 }
+const read = async (functionName, args, final = false) =>
+  retry(() =>
+    rpc.readContract({
+      address: journal.address,
+      functionName,
+      args,
+      transactionHashVariant: final ? 'latest-final' : 'latest-nonfinal',
+    }),
+  )
+function expand(v) {
+  if (Array.isArray(v)) return v.map(expand)
+  if (typeof v === 'string' && /^@\d+$/.test(v))
+    return accounts[Number(v.slice(1))]
+
+  return v
+}
+
+await receipt(await submit(0, 'deploy', []), true)
 assert.equal(await retry(() => rpc.getContractCode(journal.address)), code)
-for (const [who, method, args] of plan) {
-  await submit(who, method, args)
-  const n = Number(await read('size'))
-  const id = ['countersign'].includes(method) ? args[0] : n
+for (const [actor, method, params, id] of plan) {
+  const args = expand(params)
+  await receipt(await submit(actor, method, args), false)
   const state = JSON.parse(await read('inspect', [id]))
-  const record = { id, state }
-  journal.records.push(record)
-  console.log(JSON.stringify(record))
+  journal.records.push({ id, state })
   save()
+  console.log(id, state.state)
 }
+// Intermediate reads are provisional. Recheck every receipt and last state after finality.
+for (const row of journal.transactions.slice(1)) await receipt(row, true)
+for (const [id, state] of new Map(
+  journal.records.map((r) => [r.id, r.state]),
+)) {
+  assert.deepEqual(JSON.parse(await read('inspect', [id], true)), state)
+}
+console.log('Verified', journal.address, journal.transactions.length)

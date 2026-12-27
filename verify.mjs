@@ -1,4 +1,4 @@
-import { createClient } from 'genlayer-js'
+import { createClient, abi } from 'genlayer-js'
 import { studionet } from 'genlayer-js/chains'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -8,56 +8,80 @@ const rpc = createClient({ chain: studionet })
 const proof = JSON.parse(readFileSync('evidence.json'))
 const code = readFileSync('contract.py', 'utf8')
 const { address, transactions, records } = proof
-assert.equal(await rpc.getChainId(), 61999)
+async function retry(fn) {
+  for (let n = 0; ; n++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (n === 5) throw e
+      await new Promise((r) => setTimeout(r, 4000 * (n + 1)))
+    }
+  }
+}
+assert.equal(await retry(() => rpc.getChainId()), 61999)
 assert.equal(proof.chain, 61999)
 assert.equal(
   createHash('sha256').update(code).digest('hex'),
   proof.sourceSha256,
 )
-assert.equal(await rpc.getContractCode(address), code)
+assert.equal(await retry(() => rpc.getContractCode(address)), code)
 assert.equal(records.length + 1, transactions.length)
-assert.equal(new Set(transactions.map((t) => t.hash)).size, transactions.length)
+const calls = transactions.concat(proof.browser?.transactions ?? [])
+assert.equal(new Set(calls.map((t) => t.hash)).size, calls.length)
 const read = async (functionName, ...args) =>
   JSON.parse(
-    await rpc.readContract({
-      address,
-      functionName,
-      args,
-      transactionHashVariant: 'latest-final',
-    }),
+    await retry(() =>
+      rpc.readContract({
+        address,
+        functionName,
+        args,
+        transactionHashVariant: 'latest-final',
+      }),
+    ),
   )
-const latest = new Map()
-for (const [i, entry] of transactions.entries()) {
-  const tx = await rpc.request({
-    method: 'eth_getTransactionByHash',
-    params: [entry.hash],
-  })
+const latest = new Map(records.map((r) => [r.id, r.state]))
+if (proof.browser) latest.set(proof.browser.id, proof.browser.state)
+const convert = (value) =>
+  JSON.parse(
+    JSON.stringify(value, (_, v) => (typeof v === 'bigint' ? Number(v) : v)),
+  )
+for (const [i, entry] of calls.entries()) {
+  const tx = await retry(() =>
+    rpc.request({ method: 'eth_getTransactionByHash', params: [entry.hash] }),
+  )
   assert.equal(tx.hash, entry.hash)
   assert.equal(tx.to_address.toLowerCase(), address.toLowerCase())
   assert.equal(tx.from_address.toLowerCase(), entry.actor.toLowerCase())
   assert.equal(tx.status, 'FINALIZED')
   assert.equal(tx.txExecutionResultName, 'FINISHED_WITH_RETURN')
   assert.equal(tx.result, 1)
+  assert.equal(entry.status, tx.status)
+  assert.equal(entry.execution, tx.txExecutionResultName)
+  assert.equal(entry.result, tx.result)
   assert.ok(
     Object.values(tx.consensus_data.votes).filter((v) => v === 'agree')
       .length >= 3,
   )
-  if (i) {
-    const r = records[i - 1]
-    latest.set(r.id, r.state)
+  if (i === 0) {
+    assert.equal(entry.method, 'deploy')
+    assert.equal(
+      Buffer.from(tx.data.contract_code, 'base64').toString('utf8'),
+      code,
+    )
+  } else {
+    const call = abi.calldata.decode(
+      new Uint8Array(Buffer.from(tx.data.calldata, 'base64')),
+    )
+    assert.equal(call.get(''), entry.method)
+    assert.deepEqual(convert(call.get('args')), entry.args)
   }
   console.log(entry.method, entry.hash, tx.status)
 }
 for (const [id, state] of latest) {
   const current = await read('inspect', id)
-  if (
-    current.state === 'PUBLISHED' &&
-    ['READY', 'REPAIR'].includes(state.state)
-  ) {
-    assert.ok(current.witness && current.witness !== current.clerk)
-    delete current.witness
-    current.state = state.state
-  }
   assert.deepEqual(current, state)
 }
-console.log('Verified source, receipts and finalized state for', address)
+console.log(
+  'Verified source, decoded calls, receipts and finalized state for',
+  address,
+)

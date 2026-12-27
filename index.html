@@ -108,8 +108,9 @@
         </form>
         <h2>File an assembly</h2>
         <p>
-          Connect first. Use public, anonymized material. Every letter has equal
-          weight.
+          Fix the membership and the reviewer in advance. Every member must sign
+          their own public letter. Use persistent wallets for roles you need to
+          revisit.
         </p>
         <form id="file">
           <label
@@ -132,18 +133,21 @@
               value="Ada, Bo"
           /></label>
           <label
-            >4–9 endorsement letters · one per line<textarea
+            >4–9 member addresses, one per line<textarea
               required
-              name="letters"
-              rows="6"
-            >
-I nominate Ada and Bo.
-My support goes to Bo and Ada.
-Please appoint Cy and Dee.
-I endorse Cy and Dee.</textarea>
+              name="members"
+              rows="5"
+              placeholder="0x…"
+            ></textarea>
           </label>
+          <label
+            >Independent reviewer address<input
+              name="reviewer"
+              required
+              placeholder="0x…"
+          /></label>
           <p id="warning" role="alert"></p>
-          <button class="primary">Sign &amp; audit</button>
+          <button class="primary">Convene assembly</button>
         </form>
       </dialog>
       <dialog id="help">
@@ -152,9 +156,11 @@ I endorse Cy and Dee.</textarea>
         </form>
         <h2>Who gets a seat?</h2>
         <p>
-          File five nominees, a proposed committee and four to nine public
-          letters. Validators independently interpret each endorsement.
-          Ambiguous letters pause publication.
+          The clerk fixes five nominees, a proposed committee, member wallets
+          and a separate reviewer. Each member signs one letter. Once all
+          letters arrive anyone may request the audit. A conditional endorsement
+          pauses publication. Only the affected member can replace their letter
+          and trigger another review.
         </p>
         <p>
           A group as large as one seat quota that agrees on a nominee deserves
@@ -163,10 +169,10 @@ I endorse Cy and Dee.</textarea>
           scales to the full committee.
         </p>
         <p>
-          Compare recommendations and inspect the original letters. Any second
-          wallet can countersign the checked slate once. This is a public
-          advisory record. The clerk is responsible for the letters’ provenance
-          and completeness.
+          Compare recommendations and inspect the original letters. Only the
+          named reviewer can countersign the checked slate. This is a public
+          advisory record. A distinct wallet cannot prove a distinct human.
+          Never submit private material.
         </p>
       </dialog>
     </main>

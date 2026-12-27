@@ -529,3 +529,45 @@ td button {
     width: 100%;
   }
 }
+
+.trail {
+  grid-column: 1/-1;
+}
+.trail p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-top: 9px;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.roster > div {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px;
+}
+.trail small {
+  color: #234ab0;
+}
+.trail details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.trail summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#letter textarea {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+}
+#letter button {
+  margin-bottom: 16px;
+}
+#warning {
+  color: #ad4211;
+}

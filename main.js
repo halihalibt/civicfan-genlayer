@@ -142,7 +142,7 @@ function render() {
   const r = record,
     seat = r[mode] || r.proposed,
     names = (a) => a.map((i) => esc(r.nominees[i])).join(' + ')
-  const excluded = r.rows.filter(
+  const excluded = (r.rows || []).filter(
     (row) => !seat.some((i) => row[i] === '1'),
   ).length
   const gap = r.breach
@@ -154,7 +154,77 @@ function render() {
     ' <span class="flag">' +
     esc(r.state) +
     '</span>'
-  $('#board').innerHTML = `
+  const slot = r.members.indexOf(wallet)
+  const ready = !!r.rows
+  const edit =
+    slot >= 0 &&
+    ((r.state === 'COLLECTING' && !r.letters[slot]) ||
+      (r.state === 'CLARIFY' && r.rows[slot].includes('?')))
+  const editor = edit
+    ? '<form id="letter"><label>Your public letter<textarea required maxlength="220" rows="3"></textarea></label><button class="primary">' +
+      (r.state === 'CLARIFY' ? 'Submit correction' : 'Sign letter') +
+      '</button></form>'
+    : ''
+  const trail =
+    '<article class="trail"><div class="row"><h2>Signature trail</h2><small>Revision ' +
+    r.revision +
+    ' · ' +
+    r.letters.filter(Boolean).length +
+    '/' +
+    r.members.length +
+    ' received</small></div>' +
+    '<p>Clerk ' +
+    short(r.clerk) +
+    ' · Reviewer ' +
+    short(r.reviewer) +
+    '</p><div class="roster">' +
+    r.members
+      .map(
+        (a, i) =>
+          '<div><small title="' +
+          a +
+          '">L' +
+          mark(i + 1) +
+          ' · ' +
+          short(a) +
+          (a === wallet ? ' (you)' : '') +
+          '</small><p>' +
+          esc(r.letters[i] || 'Awaiting signature') +
+          '</p></div>',
+      )
+      .join('') +
+    '</div>' +
+    editor +
+    r.history
+      .map(
+        (h) =>
+          '<details><summary>Revision ' +
+          h.revision +
+          ' · superseded L' +
+          mark(h.slot + 1) +
+          '</summary><p>' +
+          esc(h.original) +
+          '</p><small>Previous interpretation · ' +
+          h.rows[h.slot] +
+          '</small></details>',
+      )
+      .join('') +
+    '</article>'
+  const waiting =
+    '<article class="decision"><div><div class="tag">Review status</div><h2>' +
+    (r.state === 'SUBMITTED' ? 'Letters locked' : 'Collecting letters') +
+    '</h2><p>' +
+    (r.state === 'SUBMITTED'
+      ? 'All members have signed. Start independent review.'
+      : 'Share this page URL with your members. Connect the assigned wallet to sign below.') +
+    '</p></div><div>' +
+    (r.state === 'SUBMITTED'
+      ? '<button id="assess" class="primary">Run consensus audit →</button>'
+      : '<small>Each wallet owns one letter.</small>') +
+    '</div></article>'
+  $('#board').innerHTML =
+    (ready
+      ? `
     <article class="plot"><div class="row"><h2>Seat map</h2>
       <div id="switch"><button class="${mode === 'proposed' ? 'picked' : ''}" data-mode="proposed">Proposed</button>
       <button class="${mode === 'recommended' ? 'picked' : ''}" data-mode="recommended" ${r.recommended ? '' : 'disabled'}>Resolution</button></div></div>
@@ -166,9 +236,21 @@ function render() {
       <p id="quote" aria-live="polite">L01 &nbsp; “${esc(r.letters[0])}”</p>
     </article>
     <article class="decision"><div><div class="tag">Review finding</div><h2>${gap ? 'Representation gap' : r.recommended ? 'Proposal qualifies' : 'Clarification needed'}</h2>
-    <p>${gap ? 'Letters ' + gap.letters.map((i) => 'L' + mark(i + 1)).join(', ') + ' share ' + names(gap.shared) + (gap.level === 1 ? '. None of their nominees has a seat.' : '. Each has fewer than ' + gap.level + ' approved seats in the proposal.') : r.recommended ? 'The proposal satisfies extended justified representation.' : 'Resolve the uncertain positions and file a new assembly.'}</p></div>
+    <p>${gap ? 'Letters ' + gap.letters.map((i) => 'L' + mark(i + 1)).join(', ') + ' share ' + names(gap.shared) + (gap.level === 1 ? '. None of their nominees has a seat.' : '. Each has fewer than ' + gap.level + ' approved seats in the proposal.') : r.recommended ? 'The proposal satisfies extended justified representation.' : 'Members marked ? can sign a correction below. Rerun the audit after each change.'}</p></div>
     <div><div class="tag">Resolution</div><h2>${r.recommended ? names(r.recommended) : 'On hold'}</h2>
     ${r.witness ? '<small>Signed by ' + short(r.witness) + '</small>' : r.recommended ? '<button id="sign" class="primary">Countersign resolution ↗</button>' : ''}</div></article>`
+      : waiting) + trail
+  if ($('#assess'))
+    $('#assess').onclick = () => send('assess', [current, r.revision], current)
+  if ($('#letter'))
+    $('#letter').onsubmit = (e) => {
+      e.preventDefault()
+      const letter = $('#letter textarea').value.trim()
+      if (!letter) return report(Error('Enter your position.'))
+      if (r.state === 'CLARIFY')
+        send('clarify', [current, r.revision, letter], current)
+      else send('endorse', [current, letter], current)
+    }
   document.querySelectorAll('[data-mode]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -185,9 +267,9 @@ function render() {
   )
   if ($('#sign'))
     $('#sign').onclick = () =>
-      wallet === r.clerk
-        ? report(Error('A different wallet must countersign.'))
-        : send('countersign', [current, r.recommended], current)
+      wallet && wallet !== r.reviewer
+        ? report(Error('Connect the preassigned reviewer wallet.'))
+        : send('countersign', [current, r.revision, r.recommended], current)
   icons()
 }
 $('#file').onsubmit = (e) => {
@@ -206,11 +288,16 @@ $('#file').onsubmit = (e) => {
     seats = fields('seats')
       .map((s) => names.indexOf(s))
       .sort()
-  const letters = data
-    .get('letters')
+  const members = data
+    .get('members')
     .trim()
-    .split('\n')
-    .map((n) => n.trim())
+    .split(/\s+/)
+    .map((x) => x.toLowerCase())
+  const reviewer = data.get('reviewer').trim().toLowerCase()
+  const accounts = [...members, reviewer, wallet]
+  const fail = (msg) => {
+    $('#warning').textContent = msg
+  }
   if (
     names.length !== 5 ||
     new Set(names.map((n) => n.toLowerCase())).size !== 5 ||
@@ -218,17 +305,26 @@ $('#file').onsubmit = (e) => {
     seats.includes(-1) ||
     ![2, 3].includes(seats.length) ||
     new Set(seats).size !== seats.length ||
-    letters.length < 4 ||
-    letters.length > 9 ||
-    letters.some((l) => !l || l.length > 220) ||
     !data.get('title').trim()
-  ) {
-    $('#warning').textContent =
-      'Check the five distinct names (40 characters each), exact seats and 4–9 letters (220 characters each).'
-    return
-  }
+  )
+    return fail(
+      'Use five unique names and two or three matching proposed names.',
+    )
+  if (
+    members.length < 4 ||
+    members.length > 9 ||
+    new Set(accounts).size !== accounts.length ||
+    accounts.some((x) => !/^0x[0-9a-f]{40}$/.test(x) || /^0x0+$/.test(x))
+  )
+    return fail(
+      'Use 4–9 valid member addresses. The clerk, members and reviewer must all be different.',
+    )
   $('#editor').close()
-  send('file', [data.get('title').trim(), names, letters, seats], 'new')
+  send(
+    'convene',
+    [data.get('title').trim(), names, seats, members, reviewer],
+    'new',
+  )
 }
 if (record) render()
 else icons()

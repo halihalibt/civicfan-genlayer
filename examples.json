@@ -1,51 +1,27 @@
 [
   [
     0,
-    "file",
+    "convene",
     [
       "Harbor Assembly",
       ["Ada", "Bo", "Cy", "Dee", "Eli"],
-      [
-        "I endorse Ada and Bo.",
-        "My vote goes to Ada and Bo.",
-        "I endorse Cy and Dee.",
-        "I support Dee and Cy.",
-        "Please seat Cy and Dee.",
-        "I back Ada and Bo."
-      ],
-      [0, 1]
-    ]
+      [0, 1],
+      ["@1", "@2", "@3", "@4"],
+      "@5"
+    ],
+    1
   ],
-  [1, "countersign", [1, [0, 2]]],
+  [1, "endorse", [1, "I endorse both Ada and Bo for seats."], 1],
+  [2, "endorse", [1, "I nominate Ada and Bo. I oppose Dee."], 1],
+  [3, "endorse", [1, "I support Cy and Dee."], 1],
   [
-    0,
-    "file",
-    [
-      "Night Council",
-      ["Mia", "Lou", "Kit", "Ash", "Sol"],
-      [
-        "I support Mia.",
-        "I support Lou.",
-        "I support Kit.",
-        "I support Ash.",
-        "I support Sol."
-      ],
-      [0, 2, 4]
-    ]
+    4,
+    "endorse",
+    [1, "I support Dee. I support Cy only if hours are extended."],
+    1
   ],
-  [
-    1,
-    "file",
-    [
-      "Library Circle",
-      ["Jo", "Pat", "Vic", "Kim", "Ola"],
-      [
-        "I endorse Pat only if the hours change.",
-        "I support Kim.",
-        "I support Jo.",
-        "I back Ola."
-      ],
-      [0, 3]
-    ]
-  ]
+  [0, "assess", [1, 1], 1],
+  [4, "clarify", [1, 1, "I now support both Cy and Dee unconditionally."], 1],
+  [3, "assess", [1, 2], 1],
+  [5, "countersign", [1, 2, [0, 2]], 1]
 ]

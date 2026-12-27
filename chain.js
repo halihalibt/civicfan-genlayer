@@ -5,6 +5,7 @@ import proof from './evidence.json'
 export const address = proof.address
 export const explorer = 'https://explorer-studio.genlayer.com'
 export const cache = new Map(proof.records.map((r) => [r.id, r.state]))
+if (proof.browser) cache.set(proof.browser.id, proof.browser.state)
 export const short = (a) => a.slice(0, 6) + '…' + a.slice(-4)
 export const $ = (selector) => document.querySelector(selector)
 export const esc = (x) =>
@@ -44,30 +45,37 @@ const status = (message, hash) => {
   }
 }
 export const report = (error) =>
-  status((error.shortMessage || error.message || String(error)).slice(0, 200))
+  status(
+    (error.shortMessage?.includes('unknown RPC')
+      ? 'Network request failed. Check the record and wallet history before retrying.'
+      : error.shortMessage || error.message || String(error)
+    ).slice(0, 200),
+  )
 
 async function connect(guest) {
   if (busy) return
-  let account
+  let account, selectedProvider
   if (guest) {
     account = createAccount()
-    provider = undefined
+    selectedProvider = undefined
   } else {
-    provider = window.ethereum
-    if (!provider)
+    selectedProvider = window.ethereum
+    if (!selectedProvider)
       throw Error(
         'No injected wallet found. Install one or use a test session.',
       )
-    ;[account] = await provider.request({ method: 'eth_requestAccounts' })
+    ;[account] = await selectedProvider.request({
+      method: 'eth_requestAccounts',
+    })
     const chainId = '0xf22f'
     try {
-      await provider.request({
+      await selectedProvider.request({
         method: 'wallet_switchEthereumChain',
         params: [{ chainId }],
       })
     } catch (e) {
       if (e.code !== 4902) throw e
-      await provider.request({
+      await selectedProvider.request({
         method: 'wallet_addEthereumChain',
         params: [
           {
@@ -80,8 +88,10 @@ async function connect(guest) {
       })
     }
   }
+  provider = selectedProvider
   signer = createClient({ chain: studionet, account, provider })
   wallet = (guest ? account.address : account).toLowerCase()
+  $('#wallet').title = wallet
   $('#wallet').textContent = (guest ? 'Test · ' : '') + short(wallet)
   $('#access').close()
   status(
@@ -216,7 +226,17 @@ export async function send(functionName, args, focus) {
 
 export function start(refresh) {
   reloadView = refresh
-  $('#wallet').onclick = () => $('#access').showModal()
+  $('#wallet').onclick = () => {
+    let label = $('#account')
+    if (!label) {
+      label = document.createElement('p')
+      label.id = 'account'
+      label.style.overflowWrap = 'anywhere'
+      $('#access h2').after(label)
+    }
+    label.textContent = wallet ? 'Current address · ' + wallet : ''
+    $('#access').showModal()
+  }
   $('#guest').onclick = () => connect(true).catch(report)
   $('#injected').onclick = () =>
     connect(false).catch((e) => {
