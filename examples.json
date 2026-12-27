@@ -1,0 +1,51 @@
+[
+  [
+    0,
+    "file",
+    [
+      "Harbor Assembly",
+      ["Ada", "Bo", "Cy", "Dee", "Eli"],
+      [
+        "I endorse Ada and Bo.",
+        "My vote goes to Ada and Bo.",
+        "I endorse Cy and Dee.",
+        "I support Dee and Cy.",
+        "Please seat Cy and Dee.",
+        "I back Ada and Bo."
+      ],
+      [0, 1]
+    ]
+  ],
+  [1, "countersign", [1, [0, 2]]],
+  [
+    0,
+    "file",
+    [
+      "Night Council",
+      ["Mia", "Lou", "Kit", "Ash", "Sol"],
+      [
+        "I support Mia.",
+        "I support Lou.",
+        "I support Kit.",
+        "I support Ash.",
+        "I support Sol."
+      ],
+      [0, 2, 4]
+    ]
+  ],
+  [
+    1,
+    "file",
+    [
+      "Library Circle",
+      ["Jo", "Pat", "Vic", "Kim", "Ola"],
+      [
+        "I endorse Pat only if the hours change.",
+        "I support Kim.",
+        "I support Jo.",
+        "I back Ola."
+      ],
+      [0, 3]
+    ]
+  ]
+]

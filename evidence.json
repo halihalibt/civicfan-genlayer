@@ -1,0 +1,435 @@
+{
+  "network": "Stable Studionet",
+  "chain": 61999,
+  "sourceSha256": "82d8ae1eb54120bc52345ecb5c410b768f012064260348bb3a48c918e5358385",
+  "transactions": [
+    {
+      "method": "deploy",
+      "args": [],
+      "actor": "0x64D795e765c5cf172686fd09DA5672E9472ad661",
+      "hash": "0xce45c3fe68f8009c58304457f4d73fec950e9dfe6d820c04e9515a7c95b0793f",
+      "execution": "FINISHED_WITH_RETURN",
+      "votes": {
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+      },
+      "status": "FINALIZED",
+      "result": 1
+    },
+    {
+      "method": "file",
+      "args": [
+        "Harbor Assembly",
+        [
+          "Ada",
+          "Bo",
+          "Cy",
+          "Dee",
+          "Eli"
+        ],
+        [
+          "I endorse Ada and Bo.",
+          "My vote goes to Ada and Bo.",
+          "I endorse Cy and Dee.",
+          "I support Dee and Cy.",
+          "Please seat Cy and Dee.",
+          "I back Ada and Bo."
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "actor": "0xe7d374Bc85EC70Bff78440f5323e46597520eb91",
+      "hash": "0x44b86cdece2a656b9b2c988c0441a0dd022181f22d1766035ac17291667bf4df",
+      "status": "FINALIZED",
+      "execution": "FINISHED_WITH_RETURN",
+      "result": 1,
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+        "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle"
+      }
+    },
+    {
+      "method": "countersign",
+      "args": [
+        1,
+        [
+          0,
+          2
+        ]
+      ],
+      "actor": "0x9280C5C72c9D41Ece59e962cDc725aB5b449d0E8",
+      "hash": "0x570de4de75f7525191d21f5b477fb0f06630ec9eb1f4628ba51236bcc78e7ec6",
+      "status": "FINALIZED",
+      "execution": "FINISHED_WITH_RETURN",
+      "result": 1,
+      "votes": {
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      }
+    },
+    {
+      "method": "file",
+      "args": [
+        "Night Council",
+        [
+          "Mia",
+          "Lou",
+          "Kit",
+          "Ash",
+          "Sol"
+        ],
+        [
+          "I support Mia.",
+          "I support Lou.",
+          "I support Kit.",
+          "I support Ash.",
+          "I support Sol."
+        ],
+        [
+          0,
+          2,
+          4
+        ]
+      ],
+      "actor": "0xe7d374Bc85EC70Bff78440f5323e46597520eb91",
+      "hash": "0xa6624287480188844f93ceede8859a9663548eec2130baa13e2a8e8cf24d5342",
+      "status": "FINALIZED",
+      "execution": "FINISHED_WITH_RETURN",
+      "result": 1,
+      "votes": {
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+      }
+    },
+    {
+      "method": "file",
+      "args": [
+        "Library Circle",
+        [
+          "Jo",
+          "Pat",
+          "Vic",
+          "Kim",
+          "Ola"
+        ],
+        [
+          "I endorse Pat only if the hours change.",
+          "I support Kim.",
+          "I support Jo.",
+          "I back Ola."
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actor": "0x9280C5C72c9D41Ece59e962cDc725aB5b449d0E8",
+      "hash": "0x7ad1c60607c54913156ba223a4b3c46dc915cfc8a90cfc4a08b97c97e75fec4e",
+      "status": "FINALIZED",
+      "execution": "FINISHED_WITH_RETURN",
+      "result": 1,
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+        "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      }
+    },
+    {
+      "method": "file",
+      "args": [
+        "Pier Council",
+        [
+          "Ada",
+          "Bo",
+          "Cy",
+          "Dee",
+          "Eli"
+        ],
+        [
+          "I nominate Ada and Bo.",
+          "My support goes to Bo and Ada.",
+          "Please appoint Cy and Dee.",
+          "I endorse Cy and Dee."
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "actor": "0x7566c5DEafccf76801573bA71d5910ad7Ceb9bB6",
+      "hash": "0x06a20b68a9e30f96cbbffddbfaa51bba77a4ec32a3fdd2561ce2b7d4c1ac0bc0",
+      "status": "FINALIZED",
+      "execution": "FINISHED_WITH_RETURN",
+      "result": 1,
+      "votes": {
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+      },
+      "via": "browser"
+    }
+  ],
+  "records": [
+    {
+      "id": 1,
+      "state": {
+        "state": "REPAIR",
+        "breach": {
+          "level": 1,
+          "letters": [
+            2,
+            3,
+            4
+          ],
+          "shared": [
+            2
+          ]
+        },
+        "recommended": [
+          0,
+          2
+        ],
+        "best_sixths": 36,
+        "best": [
+          0,
+          2
+        ],
+        "eligible": 4,
+        "title": "Harbor Assembly",
+        "nominees": [
+          "Ada",
+          "Bo",
+          "Cy",
+          "Dee",
+          "Eli"
+        ],
+        "letters": [
+          "I endorse Ada and Bo.",
+          "My vote goes to Ada and Bo.",
+          "I endorse Cy and Dee.",
+          "I support Dee and Cy.",
+          "Please seat Cy and Dee.",
+          "I back Ada and Bo."
+        ],
+        "proposed": [
+          0,
+          1
+        ],
+        "rows": [
+          "11000",
+          "11000",
+          "00110",
+          "00110",
+          "00110",
+          "11000"
+        ],
+        "clerk": "0xe7d374bc85ec70bff78440f5323e46597520eb91"
+      }
+    },
+    {
+      "id": 1,
+      "state": {
+        "state": "PUBLISHED",
+        "breach": {
+          "level": 1,
+          "letters": [
+            2,
+            3,
+            4
+          ],
+          "shared": [
+            2
+          ]
+        },
+        "recommended": [
+          0,
+          2
+        ],
+        "best_sixths": 36,
+        "best": [
+          0,
+          2
+        ],
+        "eligible": 4,
+        "title": "Harbor Assembly",
+        "nominees": [
+          "Ada",
+          "Bo",
+          "Cy",
+          "Dee",
+          "Eli"
+        ],
+        "letters": [
+          "I endorse Ada and Bo.",
+          "My vote goes to Ada and Bo.",
+          "I endorse Cy and Dee.",
+          "I support Dee and Cy.",
+          "Please seat Cy and Dee.",
+          "I back Ada and Bo."
+        ],
+        "proposed": [
+          0,
+          1
+        ],
+        "rows": [
+          "11000",
+          "11000",
+          "00110",
+          "00110",
+          "00110",
+          "11000"
+        ],
+        "clerk": "0xe7d374bc85ec70bff78440f5323e46597520eb91",
+        "witness": "0x9280c5c72c9d41ece59e962cdc725ab5b449d0e8"
+      }
+    },
+    {
+      "id": 2,
+      "state": {
+        "state": "READY",
+        "breach": null,
+        "recommended": [
+          0,
+          2,
+          4
+        ],
+        "best_sixths": 18,
+        "best": [
+          0,
+          2,
+          4
+        ],
+        "eligible": 10,
+        "title": "Night Council",
+        "nominees": [
+          "Mia",
+          "Lou",
+          "Kit",
+          "Ash",
+          "Sol"
+        ],
+        "letters": [
+          "I support Mia.",
+          "I support Lou.",
+          "I support Kit.",
+          "I support Ash.",
+          "I support Sol."
+        ],
+        "proposed": [
+          0,
+          2,
+          4
+        ],
+        "rows": [
+          "10000",
+          "01000",
+          "00100",
+          "00010",
+          "00001"
+        ],
+        "clerk": "0xe7d374bc85ec70bff78440f5323e46597520eb91"
+      }
+    },
+    {
+      "id": 3,
+      "state": {
+        "state": "CLARIFY",
+        "title": "Library Circle",
+        "nominees": [
+          "Jo",
+          "Pat",
+          "Vic",
+          "Kim",
+          "Ola"
+        ],
+        "letters": [
+          "I endorse Pat only if the hours change.",
+          "I support Kim.",
+          "I support Jo.",
+          "I back Ola."
+        ],
+        "proposed": [
+          0,
+          3
+        ],
+        "rows": [
+          "0?000",
+          "00010",
+          "10000",
+          "00001"
+        ],
+        "clerk": "0x9280c5c72c9d41ece59e962cdc725ab5b449d0e8"
+      }
+    },
+    {
+      "id": 4,
+      "state": {
+        "state": "REPAIR",
+        "breach": {
+          "level": 1,
+          "letters": [
+            2,
+            3
+          ],
+          "shared": [
+            2
+          ]
+        },
+        "recommended": [
+          0,
+          2
+        ],
+        "best_sixths": 24,
+        "best": [
+          0,
+          2
+        ],
+        "eligible": 4,
+        "title": "Pier Council",
+        "nominees": [
+          "Ada",
+          "Bo",
+          "Cy",
+          "Dee",
+          "Eli"
+        ],
+        "letters": [
+          "I nominate Ada and Bo.",
+          "My support goes to Bo and Ada.",
+          "Please appoint Cy and Dee.",
+          "I endorse Cy and Dee."
+        ],
+        "proposed": [
+          0,
+          1
+        ],
+        "rows": [
+          "11000",
+          "11000",
+          "00110",
+          "00110"
+        ],
+        "clerk": "0x7566c5deafccf76801573ba71d5910ad7ceb9bb6"
+      }
+    }
+  ],
+  "address": "0x09aFe284674CffD7905453b8DE0564Fa34B18E0f"
+}

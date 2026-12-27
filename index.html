@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f6ef" />
+    <link rel="icon" href="./mark.svg" />
+    <title>CivicFan • Assembly review</title>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"
+          ><svg width="37" height="37" viewBox="0 0 40 40" fill="#2b4cf5">
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(-84 20 26)"
+            />
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(-56 20 26)"
+            />
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(-28 20 26)"
+            />
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(0 20 26)"
+            />
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(28 20 26)"
+            />
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(56 20 26)"
+            />
+            <rect
+              width="5"
+              height="19"
+              x="17.5"
+              y="2"
+              rx="2.5"
+              transform="rotate(84 20 26)"
+            /></svg
+          >CivicFan</a
+        >
+        <button id="guide">How it works</button>
+        <span class="net">Studionet</span>
+        <button id="wallet">Connect wallet</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="row intro">
+        <div>
+          <div class="tag">
+            Council workspace &nbsp; / &nbsp; Representation audit
+          </div>
+          <h1>Assembly review</h1>
+        </div>
+        <button class="primary" id="new">
+          <i data-lucide="plus"></i> New assembly
+        </button>
+      </section>
+      <div class="row control">
+        <strong id="title"></strong>
+        <form id="lookup">
+          <button type="button" id="prev" aria-label="Previous">‹</button
+          ><input
+            aria-label="Record number"
+            id="id"
+            type="number"
+            min="1"
+            required
+          /><small id="total"></small><button>Open</button
+          ><button type="button" id="next" aria-label="Next">›</button>
+        </form>
+      </div>
+      <section id="board"></section>
+      <dialog id="editor">
+        <form method="dialog">
+          <button class="close" aria-label="Close">×</button>
+        </form>
+        <h2>File an assembly</h2>
+        <p>
+          Connect first. Use public, anonymized material. Every letter has equal
+          weight.
+        </p>
+        <form id="file">
+          <label
+            >Assembly name<input
+              required
+              maxlength="70"
+              name="title"
+              value="Pier Council"
+          /></label>
+          <label
+            >Five nominees, comma separated<input
+              required
+              name="names"
+              value="Ada, Bo, Cy, Dee, Eli"
+          /></label>
+          <label
+            >Proposed seats · 2 or 3 names<input
+              name="seats"
+              required
+              value="Ada, Bo"
+          /></label>
+          <label
+            >4–9 endorsement letters · one per line<textarea
+              required
+              name="letters"
+              rows="6"
+            >
+I nominate Ada and Bo.
+My support goes to Bo and Ada.
+Please appoint Cy and Dee.
+I endorse Cy and Dee.</textarea>
+          </label>
+          <p id="warning" role="alert"></p>
+          <button class="primary">Sign &amp; audit</button>
+        </form>
+      </dialog>
+      <dialog id="help">
+        <form method="dialog">
+          <button class="close" aria-label="Close">×</button>
+        </form>
+        <h2>Who gets a seat?</h2>
+        <p>
+          File five nominees, a proposed committee and four to nine public
+          letters. Validators independently interpret each endorsement.
+          Ambiguous letters pause publication.
+        </p>
+        <p>
+          A group as large as one seat quota that agrees on a nominee deserves
+          at least one represented member. For two quotas and two shared names,
+          at least one member must have two approved names seated. The rule
+          scales to the full committee.
+        </p>
+        <p>
+          Compare recommendations and inspect the original letters. Any second
+          wallet can countersign the checked slate once. This is a public
+          advisory record. The clerk is responsible for the letters’ provenance
+          and completeness.
+        </p>
+      </dialog>
+    </main>
+    <footer class="wrap">
+      <span id="fresh">Saved chain snapshot</span
+      ><button id="refresh">Refresh ↻</button> <span>GenLayer · 61999</span
+      ><a id="contract" target="_blank" rel="noopener"></a>
+    </footer>
+    <dialog id="access">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+      </form>
+      <h2>Choose a wallet</h2>
+      <p>
+        Writes are public on GenLayer Stable Studionet. Test GEN only. Never
+        enter a private key here.
+      </p>
+      <button id="injected" class="primary">Use browser wallet</button>
+      <p>
+        A test session requests faucet funds on first use. Its wallet disappears
+        on refresh. Switching accounts also ends a test session.
+      </p>
+      <button id="guest">Start a new test session</button>
+    </dialog>
+    <div id="tx" hidden role="status">
+      <span id="notice"></span>
+      <a id="hash" target="_blank" rel="noopener" hidden></a>
+      <button id="resume" hidden>Resume</button
+      ><button id="dismiss" aria-label="Dismiss">×</button>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
